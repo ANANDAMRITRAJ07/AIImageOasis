@@ -1,9 +1,6 @@
-import Masonry from 'react-masonry-css'
 import WallpaperCard from './WallpaperCard'
 
-const breakpoints = { default: 4, 1100: 3, 700: 2, 480: 1 }
-
-export default function WallpaperGrid({ items, onOpen }) {
+export default function WallpaperGrid({ items, onOpen, isFav, onToggleFav }) {
   if (items.length === 0) {
     return (
       <p className="py-20 text-center text-slate-500">
@@ -13,14 +10,16 @@ export default function WallpaperGrid({ items, onOpen }) {
   }
 
   return (
-    <Masonry
-      breakpointCols={breakpoints}
-      className="flex gap-4"
-      columnClassName="flex flex-col"
-    >
+    <div className="columns-1 gap-4 sm:columns-2 lg:columns-3 xl:columns-4">
       {items.map((item) => (
-        <WallpaperCard key={item.id} item={item} onOpen={onOpen} />
+        <WallpaperCard
+          key={item.id}
+          item={item}
+          onOpen={onOpen}
+          isFav={isFav(item.id)}
+          onToggleFav={onToggleFav}
+        />
       ))}
-    </Masonry>
+    </div>
   )
 }

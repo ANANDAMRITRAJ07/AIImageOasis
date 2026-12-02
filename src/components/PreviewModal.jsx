@@ -1,9 +1,16 @@
 import { useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { X, ChevronLeft, ChevronRight } from 'lucide-react'
+import { X, ChevronLeft, ChevronRight, Heart } from 'lucide-react'
 import DownloadMenu from './DownloadMenu'
 
-export default function PreviewModal({ item, onClose, onPrev, onNext }) {
+export default function PreviewModal({
+  item,
+  onClose,
+  onPrev,
+  onNext,
+  isFav,
+  onToggleFav,
+}) {
   // Keyboard: Esc, ← →
   useEffect(() => {
     if (!item) return
@@ -34,7 +41,7 @@ export default function PreviewModal({ item, onClose, onPrev, onNext }) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 p-4"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 p-4 text-white"
         >
           <button
             onClick={onClose}
@@ -45,14 +52,20 @@ export default function PreviewModal({ item, onClose, onPrev, onNext }) {
           </button>
 
           <button
-            onClick={(e) => { e.stopPropagation(); onPrev() }}
+            onClick={(e) => {
+              e.stopPropagation()
+              onPrev()
+            }}
             aria-label="Previous"
             className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-2 hover:bg-white/20 sm:left-6"
           >
             <ChevronLeft className="h-6 w-6" />
           </button>
           <button
-            onClick={(e) => { e.stopPropagation(); onNext() }}
+            onClick={(e) => {
+              e.stopPropagation()
+              onNext()
+            }}
             aria-label="Next"
             className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-2 hover:bg-white/20 sm:right-6"
           >
@@ -67,13 +80,26 @@ export default function PreviewModal({ item, onClose, onPrev, onNext }) {
             onClick={(e) => e.stopPropagation()}
             className="flex max-h-full w-full max-w-4xl flex-col items-center gap-4"
           >
-            {/* Image wrapper: download button lives on the image */}
+            {/* Image wrapper: heart on top-left, download on top-right */}
             <div className="relative inline-block max-w-full">
               <img
                 src={item.sizes.medium.url}
                 alt={item.title}
                 className="max-h-[75vh] w-auto max-w-full rounded-xl object-contain"
               />
+
+              <button
+                onClick={() => onToggleFav(item.id)}
+                aria-label={isFav ? 'Remove from favorites' : 'Add to favorites'}
+                className="absolute left-3 top-3 rounded-full bg-black/50 p-2.5 backdrop-blur hover:bg-black/70 sm:left-4 sm:top-4"
+              >
+                <Heart
+                  className={`h-5 w-5 ${
+                    isFav ? 'fill-pink-500 text-pink-500' : 'text-white'
+                  }`}
+                />
+              </button>
+
               <div className="absolute right-3 top-3 sm:right-4 sm:top-4">
                 <DownloadMenu item={item} />
               </div>

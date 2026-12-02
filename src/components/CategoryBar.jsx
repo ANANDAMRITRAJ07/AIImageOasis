@@ -8,7 +8,7 @@ export default function CategoryBar({ categories, active, setActive }) {
           className={`whitespace-nowrap rounded-full border px-4 py-1.5 text-sm transition ${
             active === cat
               ? 'border-cyan-400 bg-cyan-400 font-semibold text-slate-950'
-              : 'border-white/10 bg-white/5 text-slate-300 hover:border-cyan-400/50'
+              : 'border-slate-200 bg-white text-slate-700 hover:border-cyan-400/50 dark:border-white/10 dark:bg-white/5 dark:text-slate-300'
           }`}
         >
           {cat}
