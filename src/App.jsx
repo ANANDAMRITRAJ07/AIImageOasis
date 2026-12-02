@@ -1,17 +1,19 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { Toaster } from 'react-hot-toast'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import Footer from './components/Footer'
 import CategoryBar from './components/CategoryBar'
 import DeviceFilter from './components/DeviceFilter'
 import WallpaperGrid from './components/WallpaperGrid'
+import PreviewModal from './components/PreviewModal'
 import { wallpapers, categories } from './data/wallpapers'
 
 export default function App() {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('All')
   const [device, setDevice] = useState('all')
-  const [selected, setSelected] = useState(null) // used in Step 4 for preview
+  const [selected, setSelected] = useState(null)
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -25,6 +27,18 @@ export default function App() {
       return matchCategory && matchDevice && matchSearch
     })
   }, [search, category, device])
+
+  const index = selected ? filtered.findIndex((w) => w.id === selected.id) : -1
+
+  const close = useCallback(() => setSelected(null), [])
+  const next = useCallback(() => {
+    if (!filtered.length || index === -1) return
+    setSelected(filtered[(index + 1) % filtered.length])
+  }, [filtered, index])
+  const prev = useCallback(() => {
+    if (!filtered.length || index === -1) return
+    setSelected(filtered[(index - 1 + filtered.length) % filtered.length])
+  }, [filtered, index])
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-950 text-white">
@@ -50,6 +64,18 @@ export default function App() {
         </section>
       </main>
       <Footer />
+
+      <PreviewModal item={selected} onClose={close} onPrev={prev} onNext={next} />
+      <Toaster
+        position="bottom-center"
+        toastOptions={{
+          style: {
+            background: '#0f172a',
+            color: '#fff',
+            border: '1px solid rgba(255,255,255,0.1)',
+          },
+        }}
+      />
     </div>
   )
 }
