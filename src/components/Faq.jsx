@@ -1,19 +1,17 @@
-import { useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronDown } from 'lucide-react'
 
 const faqs = [
   {
     q: 'Are the wallpapers free?',
-    a: 'Yes. You can download any wallpaper for free, with no account needed.',
+    a: 'Yes. Every wallpaper is free to download, with no account or sign-up.',
   },
   {
     q: 'Can I use them for commercial projects?',
-    a: 'Our wallpapers are meant for personal use on your phone, laptop or desktop. For anything else, please contact us first.',
+    a: 'Wallpapers are for personal use on your phone, laptop or desktop. For anything else, please contact us first.',
   },
   {
-    q: 'Which quality should I choose?',
-    a: 'Low is good for older phones and saving data. Medium suits most phones and laptops. High is best for large or high-resolution screens.',
+    q: 'Which size should I download?',
+    a: 'Phone wallpapers come in 360×600 (Low), 720×1200 (Medium) and 1080×1800 (High). Desktop wallpapers come in 640×400, 1280×800 and 1920×1200. Pick Low to save data, Medium for most screens, and High for sharp results on large or high-resolution displays.',
   },
   {
     q: 'Are the images really AI generated?',
@@ -21,13 +19,11 @@ const faqs = [
   },
   {
     q: 'How do I set a wallpaper on my device?',
-    a: 'Download the image, then on your phone open it in your gallery and choose "Set as wallpaper". On a laptop, right-click the file and choose "Set as desktop background".',
+    a: 'On a phone, open the downloaded image in your gallery and choose "Set as wallpaper". On Windows or Mac, right-click the file and choose "Set as desktop background" (Windows) or use Settings > Wallpaper (Mac).',
   },
 ]
 
 export default function Faq() {
-  const [open, setOpen] = useState(0)
-
   return (
     <section className="mx-auto max-w-3xl px-4 pb-20">
       <h2 className="mb-6 text-center text-xl font-bold sm:text-2xl">
@@ -35,43 +31,22 @@ export default function Faq() {
       </h2>
 
       <div className="space-y-3">
-        {faqs.map((f, i) => {
-          const isOpen = open === i
-          return (
-            <div
-              key={f.q}
-              className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-white/10 dark:bg-white/5"
-            >
-              <button
-                onClick={() => setOpen(isOpen ? null : i)}
-                aria-expanded={isOpen}
-                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-medium"
-              >
-                {f.q}
-                <ChevronDown
-                  className={`h-5 w-5 shrink-0 text-cyan-500 transition ${
-                    isOpen ? 'rotate-180' : ''
-                  }`}
-                />
-              </button>
-
-              <AnimatePresence initial={false}>
-                {isOpen && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.25 }}
-                  >
-                    <p className="px-5 pb-4 text-sm text-slate-600 dark:text-slate-400">
-                      {f.a}
-                    </p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          )
-        })}
+        {faqs.map((f) => (
+          <details
+            key={f.q}
+            className="group rounded-xl border border-line bg-surface"
+          >
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-medium [&::-webkit-details-marker]:hidden">
+              {f.q}
+              <ChevronDown
+                size={20}
+                strokeWidth={1.75}
+                className="shrink-0 text-muted transition group-open:rotate-180"
+              />
+            </summary>
+            <p className="px-5 pb-4 text-sm text-muted">{f.a}</p>
+          </details>
+        ))}
       </div>
     </section>
   )

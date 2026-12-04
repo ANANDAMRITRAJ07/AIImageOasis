@@ -1,44 +1,84 @@
 import { motion } from 'framer-motion'
-import { Download, Smartphone, Laptop } from 'lucide-react'
+import { Search, Smartphone, Monitor, Download } from 'lucide-react'
 
-export default function Hero() {
+export default function Hero({ search, setSearch, featured, onOpen }) {
+  const submit = (e) => {
+    e.preventDefault()
+    document.getElementById('browse')?.scrollIntoView({ behavior: 'smooth' })
+  }
+
   return (
-    <section className="relative overflow-hidden px-4 py-20 text-center">
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-cyan-500/10 via-purple-500/5 to-transparent" />
+    <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 lg:grid-cols-2 lg:py-20">
+      <div>
+        <motion.h1
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="text-4xl font-extrabold leading-tight sm:text-5xl lg:text-6xl"
+        >
+          Wallpapers for every screen
+        </motion.h1>
 
-      <motion.h1
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="mx-auto max-w-3xl text-4xl font-extrabold leading-tight sm:text-6xl"
-      >
-        Free AI-generated{' '}
-        <span className="bg-gradient-to-r from-cyan-500 to-purple-500 bg-clip-text text-transparent">
-          wallpapers
-        </span>{' '}
-        for every screen
-      </motion.h1>
+        <motion.p
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+          className="mt-4 max-w-md text-lg text-muted"
+        >
+          Free AI-generated wallpapers for your phone and desktop.
+        </motion.p>
 
-      <motion.p
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.15 }}
-        className="mx-auto mt-5 max-w-xl text-slate-600 dark:text-slate-400"
-      >
-        Browse, preview and download in Low, Medium or High quality for your
-        phone and laptop.
-      </motion.p>
+        <form onSubmit={submit} role="search" className="relative mt-8 max-w-lg">
+          <Search
+            size={20}
+            strokeWidth={1.75}
+            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted"
+          />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search mountains, coastlines, or night skies"
+            aria-label="Search wallpapers"
+            className="h-12 w-full rounded-full border border-line bg-surface pl-12 pr-4 text-sm text-ink outline-none placeholder:text-muted focus:border-accent"
+          />
+        </form>
 
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.4 }}
-        className="mt-8 flex flex-wrap items-center justify-center gap-6 text-sm text-slate-700 dark:text-slate-300"
-      >
-        <span className="flex items-center gap-2"><Smartphone className="h-4 w-4 text-cyan-500" /> Phone ready</span>
-        <span className="flex items-center gap-2"><Laptop className="h-4 w-4 text-cyan-500" /> Laptop ready</span>
-        <span className="flex items-center gap-2"><Download className="h-4 w-4 text-cyan-500" /> 3 quality options</span>
-      </motion.div>
+        <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+          <li className="flex items-center gap-2">
+            <Smartphone size={20} strokeWidth={1.75} /> Phone
+          </li>
+          <li className="flex items-center gap-2">
+            <Monitor size={20} strokeWidth={1.75} /> Desktop
+          </li>
+          <li className="flex items-center gap-2">
+            <Download size={20} strokeWidth={1.75} /> Free download
+          </li>
+        </ul>
+      </div>
+
+      {featured && (
+        <motion.button
+          type="button"
+          initial={{ opacity: 0, scale: 0.97 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5, delay: 0.15 }}
+          onClick={() => onOpen(featured)}
+          aria-label={`Preview ${featured.title}`}
+          className="group relative block aspect-[16/10] w-full overflow-hidden rounded-2xl bg-surface text-left"
+        >
+          <img
+            src={featured.sizes.medium.url}
+            alt={featured.title}
+            fetchPriority="high"
+            className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+          />
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 text-[#f3f1eb]">
+            <p className="font-semibold">{featured.title}</p>
+            <p className="text-xs text-[#b8bdb7]">Featured · click to preview</p>
+          </div>
+        </motion.button>
+      )}
     </section>
   )
 }

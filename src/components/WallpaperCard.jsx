@@ -1,54 +1,57 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { Download, Heart } from 'lucide-react'
+import { Download } from 'lucide-react'
+import FavoriteButton from './FavoriteButton'
 
 export default function WallpaperCard({ item, onOpen, isFav, onToggleFav }) {
   const [loaded, setLoaded] = useState(false)
-  const ratio = item.device === 'phone' ? '6 / 10' : '9 / 5.6'
+  const ratio = item.device === 'phone' ? '6 / 10' : '16 / 10'
 
   return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.95 }}
+    <motion.figure
+      initial={{ opacity: 0, scale: 0.97 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.3 }}
-      onClick={() => onOpen(item)}
-      style={{ aspectRatio: ratio }}
-      className={`group relative mb-4 cursor-pointer break-inside-avoid overflow-hidden rounded-xl bg-slate-200 dark:bg-slate-800 ${
-        loaded ? '' : 'animate-pulse'
-      }`}
+      className="mb-5 break-inside-avoid"
     >
-      <img
-        src={item.thumb}
-        alt={item.title}
-        loading="lazy"
-        onLoad={() => setLoaded(true)}
-        className={`h-full w-full object-cover transition duration-500 group-hover:scale-105 ${
-          loaded ? 'opacity-100' : 'opacity-0'
+      <div
+        style={{ aspectRatio: ratio }}
+        className={`group relative overflow-hidden rounded-xl bg-surface ${
+          loaded ? '' : 'animate-pulse'
         }`}
-      />
-
-      <button
-        onClick={(e) => {
-          e.stopPropagation()
-          onToggleFav(item.id)
-        }}
-        aria-label={isFav ? 'Remove from favorites' : 'Add to favorites'}
-        className="absolute right-2 top-2 rounded-full bg-black/40 p-2 backdrop-blur transition hover:bg-black/60"
       >
-        <Heart
-          className={`h-4 w-4 ${isFav ? 'fill-pink-500 text-pink-500' : 'text-white'}`}
-        />
-      </button>
+        <button
+          type="button"
+          onClick={() => onOpen(item)}
+          aria-label={`Preview ${item.title}`}
+          className="absolute inset-0 h-full w-full"
+        >
+          <img
+            src={item.thumb}
+            alt={item.title}
+            loading="lazy"
+            onLoad={() => setLoaded(true)}
+            className={`h-full w-full object-cover transition duration-500 group-hover:scale-105 ${
+              loaded ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        </button>
 
-      <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/80 via-transparent to-transparent p-3 text-white opacity-0 transition group-hover:opacity-100">
-        <p className="font-semibold">{item.title}</p>
-        <div className="flex items-center justify-between text-xs text-slate-300">
-          <span>{item.category}</span>
-          <span className="flex items-center gap-1">
-            <Download className="h-3 w-3" /> {item.downloads}
-          </span>
-        </div>
+        <FavoriteButton
+          title={item.title}
+          saved={isFav}
+          onToggle={() => onToggleFav(item.id)}
+          className="absolute right-2 top-2"
+        />
       </div>
-    </motion.div>
+
+      <figcaption className="mt-2 flex items-baseline justify-between gap-2 px-1">
+        <span className="truncate text-sm font-medium">{item.title}</span>
+        <span className="flex shrink-0 items-center gap-1 text-xs text-muted">
+          <Download size={12} strokeWidth={1.75} /> {item.downloads}
+        </span>
+      </figcaption>
+      <p className="px-1 text-xs text-muted">{item.category}</p>
+    </motion.figure>
   )
 }

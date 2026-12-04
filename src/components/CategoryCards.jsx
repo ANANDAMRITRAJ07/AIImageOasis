@@ -1,12 +1,15 @@
 import { motion } from 'framer-motion'
 
-export default function CategoryCards({ categories, wallpapers, onSelect }) {
+export default function CategoryCards({ categories, wallpapers, covers, onSelect }) {
   const cards = categories
     .filter((c) => c !== 'All')
     .map((name) => {
-      const list = wallpapers.filter((w) => w.category === name)
-      const cover = list.find((w) => w.device === 'laptop') || list[0]
-      return { name, count: list.length, cover: cover?.thumb }
+      const cover = wallpapers.find((w) => w.id === covers[name])
+      return {
+        name,
+        count: wallpapers.filter((w) => w.category === name).length,
+        src: cover?.thumb,
+      }
     })
 
   return (
@@ -17,17 +20,18 @@ export default function CategoryCards({ categories, wallpapers, onSelect }) {
         {cards.map((c, i) => (
           <motion.button
             key={c.name}
+            type="button"
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: i * 0.05 }}
             onClick={() => onSelect(c.name)}
-            className="group relative aspect-[4/5] overflow-hidden rounded-xl bg-slate-200 text-left text-white dark:bg-slate-800"
+            className="group relative aspect-[4/5] overflow-hidden rounded-xl bg-surface text-left text-[#f3f1eb]"
           >
-            {c.cover && (
+            {c.src && (
               <img
-                src={c.cover}
-                alt={c.name}
+                src={c.src}
+                alt=""
                 loading="lazy"
                 className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
               />
@@ -35,7 +39,7 @@ export default function CategoryCards({ categories, wallpapers, onSelect }) {
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
             <div className="absolute bottom-0 p-3">
               <p className="font-bold">{c.name}</p>
-              <p className="text-xs text-slate-300">{c.count} wallpapers</p>
+              <p className="text-xs text-[#b8bdb7]">{c.count} wallpapers</p>
             </div>
           </motion.button>
         ))}

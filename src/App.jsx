@@ -12,11 +12,15 @@ import SkeletonGrid from './components/SkeletonGrid'
 import PreviewModal from './components/PreviewModal'
 import TrendingStrip from './components/TrendingStrip'
 import CategoryCards from './components/CategoryCards'
-import Features from './components/Features'
 import Faq from './components/Faq'
 import { useFavorites } from './hooks/useFavorites'
 import { useTheme } from './hooks/useTheme'
-import { wallpapers, categories } from './data/wallpapers'
+import {
+  wallpapers,
+  categories,
+  categoryCovers,
+  featuredId,
+} from './data/wallpapers'
 
 const PAGE_SIZE = 12
 
@@ -52,6 +56,7 @@ export default function App() {
       const matchSearch =
         !q ||
         w.title.toLowerCase().includes(q) ||
+        w.category.toLowerCase().includes(q) ||
         w.tags.some((t) => t.includes(q))
       return matchCategory && matchDevice && matchFav && matchSearch
     })
@@ -64,10 +69,13 @@ export default function App() {
     () => [...wallpapers].sort((a, b) => b.downloads - a.downloads).slice(0, 8),
     []
   )
+  const featured = useMemo(
+    () => wallpapers.find((w) => w.id === featuredId),
+    []
+  )
 
   const shown = filtered.slice(0, visible)
 
-  // Preview navigation works on whichever list the item was opened from
   const openItem = useCallback((item, list) => {
     setSelected(item)
     setNavList(list)
@@ -94,15 +102,16 @@ export default function App() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-white">
-      <Navbar
-        search={search}
-        setSearch={setSearch}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-      />
+    <div className="flex min-h-screen flex-col bg-page text-ink">
+      <Navbar theme={theme} onToggleTheme={toggleTheme} />
+
       <main className="flex-1">
-        <Hero />
+        <Hero
+          search={search}
+          setSearch={setSearch}
+          featured={featured}
+          onOpen={(item) => openItem(item, [featured])}
+        />
 
         {!loading && (
           <>
@@ -113,6 +122,7 @@ export default function App() {
             <CategoryCards
               categories={categories}
               wallpapers={wallpapers}
+              covers={categoryCovers}
               onSelect={pickCategory}
             />
           </>
@@ -131,20 +141,23 @@ export default function App() {
           </div>
 
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-muted">
               {loading ? 'Loading...' : `${filtered.length} wallpapers`}
             </p>
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setFavOnly((v) => !v)}
-                className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition ${
+                aria-pressed={favOnly}
+                className={`flex h-10 items-center gap-2 rounded-full border px-4 text-sm transition ${
                   favOnly
-                    ? 'border-pink-500 bg-pink-500/20 text-pink-600 dark:text-pink-300'
-                    : 'border-slate-200 bg-white text-slate-700 hover:border-pink-500/50 dark:border-white/10 dark:bg-white/5 dark:text-slate-300'
+                    ? 'border-accent bg-accent font-semibold text-accent-ink'
+                    : 'border-line bg-surface text-muted hover:text-ink'
                 }`}
               >
                 <Heart
-                  className={`h-4 w-4 ${favOnly ? 'fill-pink-500 text-pink-500' : ''}`}
+                  size={20}
+                  strokeWidth={1.75}
+                  fill={favOnly ? 'currentColor' : 'none'}
                 />
                 Favorites ({favIds.length})
               </button>
@@ -167,7 +180,7 @@ export default function App() {
                 <div className="mt-8 text-center">
                   <button
                     onClick={() => setVisible((v) => v + PAGE_SIZE)}
-                    className="rounded-full border border-cyan-500 px-6 py-2 text-sm font-semibold text-cyan-600 transition hover:bg-cyan-400 hover:text-slate-950 dark:border-cyan-400 dark:text-cyan-400"
+                    className="h-11 rounded-full border border-accent px-6 text-sm font-semibold text-ink transition hover:bg-accent hover:text-accent-ink"
                   >
                     Load more ({filtered.length - visible} left)
                   </button>
@@ -177,9 +190,9 @@ export default function App() {
           )}
         </section>
 
-        <Features />
         <Faq />
       </main>
+
       <Footer />
 
       <PreviewModal
@@ -194,9 +207,9 @@ export default function App() {
         position="bottom-center"
         toastOptions={{
           style: {
-            background: '#0f172a',
-            color: '#fff',
-            border: '1px solid rgba(255,255,255,0.1)',
+            background: '#242725',
+            color: '#f3f1eb',
+            border: '1px solid rgba(243,241,235,0.12)',
           },
         }}
       />

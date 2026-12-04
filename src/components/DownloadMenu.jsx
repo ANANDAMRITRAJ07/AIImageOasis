@@ -29,7 +29,7 @@ export default function DownloadMenu({ item }) {
     const filename = `aiimageoasis-${item.title.replace(/\s+/g, '-').toLowerCase()}-${tier}.jpg`
     try {
       await downloadImage(size.url, filename)
-      toast.success(`Downloaded ${item.title} (${tier})`)
+      toast.success(`Downloaded ${item.title} (${size.label})`)
     } catch {
       toast.error('Download failed. Opening image in a new tab instead.')
       window.open(size.url, '_blank')
@@ -43,19 +43,25 @@ export default function DownloadMenu({ item }) {
       <button
         onClick={() => setOpen((o) => !o)}
         disabled={loading}
-        className="flex items-center gap-2 rounded-full bg-cyan-400 px-5 py-2 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 disabled:opacity-60"
+        aria-expanded={open}
+        className="flex h-11 items-center gap-2 rounded-full bg-[#b9cba8] px-5 text-sm font-semibold text-[#181a19] shadow-lg shadow-black/40 transition hover:bg-[#c8d8b8] disabled:opacity-60"
       >
         {loading ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
+          <Loader2 size={20} strokeWidth={1.75} className="animate-spin" />
         ) : (
-          <Download className="h-4 w-4" />
+          <Download size={20} strokeWidth={1.75} />
         )}
         Download
-        <ChevronDown className={`h-4 w-4 transition ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown
+          size={16}
+          strokeWidth={1.75}
+          className={`transition ${open ? 'rotate-180' : ''}`}
+        />
       </button>
 
       {open && (
-          <div className="absolute right-0 top-full z-10 mt-2 w-60 overflow-hidden rounded-xl border border-white/10 bg-slate-900 shadow-xl">          {tiers.map((t) => (
+        <div className="absolute right-0 top-full z-10 mt-2 w-64 overflow-hidden rounded-xl border border-white/10 bg-[#242725] text-[#f3f1eb] shadow-xl">
+          {tiers.map((t) => (
             <button
               key={t.key}
               onClick={() => handleDownload(t.key)}
@@ -63,9 +69,11 @@ export default function DownloadMenu({ item }) {
             >
               <span>
                 <span className="block font-semibold">{t.name}</span>
-                <span className="text-xs text-slate-400">{t.hint}</span>
+                <span className="text-xs text-[#b8bdb7]">{t.hint}</span>
               </span>
-              <span className="text-xs text-cyan-400">{item.sizes[t.key].label}</span>
+              <span className="text-xs font-medium text-[#b9cba8]">
+                {item.sizes[t.key].label}
+              </span>
             </button>
           ))}
         </div>

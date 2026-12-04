@@ -5,10 +5,11 @@ export default function CategoryBar({ categories, active, setActive }) {
         <button
           key={cat}
           onClick={() => setActive(cat)}
-          className={`whitespace-nowrap rounded-full border px-4 py-1.5 text-sm transition ${
+          aria-pressed={active === cat}
+          className={`h-10 whitespace-nowrap rounded-full border px-4 text-sm transition ${
             active === cat
-              ? 'border-cyan-400 bg-cyan-400 font-semibold text-slate-950'
-              : 'border-slate-200 bg-white text-slate-700 hover:border-cyan-400/50 dark:border-white/10 dark:bg-white/5 dark:text-slate-300'
+              ? 'border-accent bg-accent font-semibold text-accent-ink'
+              : 'border-line bg-surface text-muted hover:text-ink'
           }`}
         >
           {cat}
