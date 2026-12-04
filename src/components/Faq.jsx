@@ -1,4 +1,5 @@
 import { ChevronDown } from 'lucide-react'
+import CircularText from './CircularText'
 
 const faqs = [
   {
@@ -26,9 +27,24 @@ const faqs = [
 export default function Faq() {
   return (
     <section className="mx-auto max-w-3xl px-4 pb-20">
-      <h2 className="mb-6 text-center text-xl font-bold sm:text-2xl">
-        Frequently asked questions
-      </h2>
+      {/* Real heading for screen readers and SEO; the spinning ring is the visual version */}
+      <h2 className="sr-only">Frequently asked questions</h2>
+
+      <div aria-hidden="true" className="mb-8 flex justify-center">
+        <CircularText
+          text="Frequently asked questions • "
+          size={220}
+          fontSize={18}
+          fontWeight={700}
+          spinDuration={24}
+          onHover="slowDown"
+          direction="clockwise"
+          draggable
+          className="text-ink"
+        >
+          <span className="text-4xl font-bold text-accent">?</span>
+        </CircularText>
+      </div>
 
       <div className="space-y-3">
         {faqs.map((f) => (
