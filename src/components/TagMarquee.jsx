@@ -1,5 +1,8 @@
-import Marquee from 'react-fast-marquee'
+import MarqueeModule from 'react-fast-marquee'
 import { Sparkles } from 'lucide-react'
+
+// Works whether the library is bundled as a default export or a wrapper object
+const Marquee = MarqueeModule.default ?? MarqueeModule
 
 const tags = [
   ['Misty forests', 'Nature'],

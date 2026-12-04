@@ -1,6 +1,9 @@
 import { useRef } from 'react'
-import Tilt from 'react-parallax-tilt'
+import TiltModule from 'react-parallax-tilt'
 import { ChevronLeft, ChevronRight, Download, Flame } from 'lucide-react'
+
+// Works whether the library is bundled as a default export or a wrapper object
+const Tilt = TiltModule.default ?? TiltModule
 
 export default function TrendingStrip({ items, onOpen }) {
   const rowRef = useRef(null)

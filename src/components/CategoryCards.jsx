@@ -1,5 +1,8 @@
 import { motion } from 'framer-motion'
-import Tilt from 'react-parallax-tilt'
+import TiltModule from 'react-parallax-tilt'
+
+// Works whether the library is bundled as a default export or a wrapper object
+const Tilt = TiltModule.default ?? TiltModule
 
 export default function CategoryCards({ categories, wallpapers, covers, onSelect }) {
   const cards = categories
