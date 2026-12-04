@@ -123,7 +123,6 @@ export default function App() {
 
   const selectRelated = useCallback((item) => {
     setSelected(item)
-    // If the item isn't in the current list, arrows should walk the full catalog
     setNavList((list) =>
       list.some((w) => w.id === item.id) ? list : wallpapers
     )

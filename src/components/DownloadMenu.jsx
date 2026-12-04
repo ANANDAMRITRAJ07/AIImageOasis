@@ -17,7 +17,6 @@ export default function DownloadMenu({ item }) {
   const ref = useRef(null)
   const screen = useScreen()
 
-  // Only recommend when the wallpaper type matches the visitor's device type
   const recommended =
     screen && screen.isPhone === (item.device === 'phone') ? screen.tier : null
 
