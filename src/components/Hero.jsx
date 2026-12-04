@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
 import { Search, Smartphone, Monitor, Download } from 'lucide-react'
+import MaskedHeading from './MaskedHeading'
 
 export default function Hero({ search, setSearch, featured, onOpen }) {
   const submit = (e) => {
@@ -10,14 +11,26 @@ export default function Hero({ search, setSearch, featured, onOpen }) {
   return (
     <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 lg:grid-cols-2 lg:py-20">
       <div>
-        <motion.h1
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="text-4xl font-extrabold leading-tight sm:text-5xl lg:text-6xl"
-        >
-          Wallpapers for every screen
-        </motion.h1>
+        <MaskedHeading
+          tag="h1"
+          text="Wallpapers for every screen"
+          mediaType="image"
+          src={featured?.sizes?.medium?.url}
+          reveal="rise"
+          trigger="view"
+          align="left"
+          weight={800}
+          tracking={-0.03}
+          lineHeight={1.05}
+          textScale={0.105}
+          fillScale={1.25}
+          parallax={20}
+          drift={18}
+          brightness={1.1}
+          saturation={1.2}
+          duration={1.1}
+          stagger={0.09}
+        />
 
         <motion.p
           initial={{ opacity: 0, y: 16 }}
