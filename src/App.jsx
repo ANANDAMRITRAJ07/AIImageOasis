@@ -155,11 +155,12 @@ export default function App() {
 
       <main className="flex-1">
         <Hero
-          search={search}
-          setSearch={setSearch}
-          featured={featured}
-          onOpen={(item) => openItem(item, wallpapers)}
-        />
+         search={search}
+         setSearch={setSearch}
+         featured={featured}
+         onOpen={(item) => openItem(item, wallpapers)}
+         theme={theme}
+      />
 
         <TagMarquee onSelect={pickCategory} />
 
