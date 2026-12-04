@@ -13,6 +13,7 @@ import PreviewModal from './components/PreviewModal'
 import TrendingStrip from './components/TrendingStrip'
 import CategoryCards from './components/CategoryCards'
 import Faq from './components/Faq'
+import RequestSection from './components/RequestSection'
 import ScrollProgress from './components/ScrollProgress'
 import TagMarquee from './components/TagMarquee'
 import FavoritesZipButton from './components/FavoritesZipButton'
@@ -155,12 +156,12 @@ export default function App() {
 
       <main className="flex-1">
         <Hero
-         search={search}
-         setSearch={setSearch}
-         featured={featured}
-         onOpen={(item) => openItem(item, wallpapers)}
-         theme={theme}
-      />
+          search={search}
+          setSearch={setSearch}
+          featured={featured}
+          onOpen={(item) => openItem(item, wallpapers)}
+          theme={theme}
+        />
 
         <TagMarquee onSelect={pickCategory} />
 
@@ -243,6 +244,7 @@ export default function App() {
         </section>
 
         <Faq />
+        <RequestSection />
       </main>
 
       <Footer />
