@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import Tilt from 'react-parallax-tilt'
 import { ChevronLeft, ChevronRight, Download, Flame } from 'lucide-react'
 
 export default function TrendingStrip({ items, onOpen }) {
@@ -30,10 +31,17 @@ export default function TrendingStrip({ items, onOpen }) {
 
       <div
         ref={rowRef}
-        className="flex gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex gap-4 overflow-x-auto px-2 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {items.map((item, i) => (
-          <div key={item.id} className="shrink-0">
+          <Tilt
+            key={item.id}
+            tiltMaxAngleX={8}
+            tiltMaxAngleY={8}
+            scale={1.04}
+            transitionSpeed={900}
+            className="shrink-0"
+          >
             <button
               type="button"
               onClick={() => onOpen(item)}
@@ -45,7 +53,7 @@ export default function TrendingStrip({ items, onOpen }) {
                 src={item.thumb}
                 alt={item.title}
                 loading="lazy"
-                className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                className="h-full w-full object-cover"
               />
               <span className="absolute left-2 top-2 rounded-full bg-black/60 px-2.5 py-0.5 text-xs font-bold text-white backdrop-blur">
                 #{i + 1}
@@ -55,7 +63,7 @@ export default function TrendingStrip({ items, onOpen }) {
             <p className="flex items-center gap-1 text-xs text-muted">
               <Download size={12} strokeWidth={1.75} /> {item.downloads}
             </p>
-          </div>
+          </Tilt>
         ))}
       </div>
     </section>

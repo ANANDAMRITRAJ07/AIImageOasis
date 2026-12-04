@@ -13,6 +13,9 @@ import PreviewModal from './components/PreviewModal'
 import TrendingStrip from './components/TrendingStrip'
 import CategoryCards from './components/CategoryCards'
 import Faq from './components/Faq'
+import ScrollProgress from './components/ScrollProgress'
+import TagMarquee from './components/TagMarquee'
+import FavoritesZipButton from './components/FavoritesZipButton'
 import { useFavorites } from './hooks/useFavorites'
 import { useTheme } from './hooks/useTheme'
 import {
@@ -24,6 +27,12 @@ import {
 
 const PAGE_SIZE = 12
 
+// Reads #wallpaper-12 from the address bar (used when someone opens a shared link)
+function getHashItem() {
+  const m = window.location.hash.match(/^#wallpaper-(\d+)$/)
+  return m ? wallpapers.find((w) => w.id === Number(m[1])) || null : null
+}
+
 export default function App() {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('All')
@@ -31,8 +40,8 @@ export default function App() {
   const [sort, setSort] = useState('newest')
   const [favOnly, setFavOnly] = useState(false)
   const [visible, setVisible] = useState(PAGE_SIZE)
-  const [selected, setSelected] = useState(null)
-  const [navList, setNavList] = useState([])
+  const [selected, setSelected] = useState(getHashItem)
+  const [navList, setNavList] = useState(() => (getHashItem() ? wallpapers : []))
   const [loading, setLoading] = useState(true)
 
   const { ids: favIds, toggle, isFav } = useFavorites()
@@ -46,6 +55,19 @@ export default function App() {
   useEffect(() => {
     setVisible(PAGE_SIZE)
   }, [search, category, device, sort, favOnly])
+
+  // Keep the address bar in sync with the open wallpaper (share links)
+  useEffect(() => {
+    if (selected) {
+      window.history.replaceState(null, '', `#wallpaper-${selected.id}`)
+    } else if (window.location.hash.startsWith('#wallpaper-')) {
+      window.history.replaceState(
+        null,
+        '',
+        window.location.pathname + window.location.search
+      )
+    }
+  }, [selected])
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -69,16 +91,42 @@ export default function App() {
     () => [...wallpapers].sort((a, b) => b.downloads - a.downloads).slice(0, 8),
     []
   )
-  const featured = useMemo(
-    () => wallpapers.find((w) => w.id === featuredId),
-    []
+  const featured = useMemo(() => wallpapers.find((w) => w.id === featuredId), [])
+  const favItems = useMemo(
+    () => wallpapers.filter((w) => favIds.includes(w.id)),
+    [favIds]
   )
+
+  // Related: same category scores highest, same device type next
+  const related = useMemo(() => {
+    if (!selected) return []
+    return wallpapers
+      .filter((w) => w.id !== selected.id)
+      .map((w) => ({
+        w,
+        score:
+          (w.category === selected.category ? 2 : 0) +
+          (w.device === selected.device ? 1 : 0),
+      }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score || b.w.downloads - a.w.downloads)
+      .slice(0, 8)
+      .map((x) => x.w)
+  }, [selected])
 
   const shown = filtered.slice(0, visible)
 
   const openItem = useCallback((item, list) => {
     setSelected(item)
     setNavList(list)
+  }, [])
+
+  const selectRelated = useCallback((item) => {
+    setSelected(item)
+    // If the item isn't in the current list, arrows should walk the full catalog
+    setNavList((list) =>
+      list.some((w) => w.id === item.id) ? list : wallpapers
+    )
   }, [])
 
   const index = selected ? navList.findIndex((w) => w.id === selected.id) : -1
@@ -103,6 +151,7 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen flex-col bg-page text-ink">
+      <ScrollProgress />
       <Navbar theme={theme} onToggleTheme={toggleTheme} />
 
       <main className="flex-1">
@@ -110,8 +159,10 @@ export default function App() {
           search={search}
           setSearch={setSearch}
           featured={featured}
-          onOpen={(item) => openItem(item, [featured])}
+          onOpen={(item) => openItem(item, wallpapers)}
         />
+
+        <TagMarquee onSelect={pickCategory} />
 
         {!loading && (
           <>
@@ -144,7 +195,8 @@ export default function App() {
             <p className="text-sm text-muted">
               {loading ? 'Loading...' : `${filtered.length} wallpapers`}
             </p>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <FavoritesZipButton items={favItems} />
               <button
                 onClick={() => setFavOnly((v) => !v)}
                 aria-pressed={favOnly}
@@ -202,6 +254,8 @@ export default function App() {
         onNext={next}
         isFav={selected ? isFav(selected.id) : false}
         onToggleFav={toggle}
+        related={related}
+        onSelectRelated={selectRelated}
       />
       <Toaster
         position="bottom-center"
