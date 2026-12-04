@@ -2,6 +2,10 @@ import { motion } from 'framer-motion'
 import { Search, Smartphone, Monitor, Download } from 'lucide-react'
 import MaskedHeading from './MaskedHeading'
 
+// Optional: a dedicated colourful image for the heading, e.g. '/hero-mask.jpg'
+// (put the file in the public folder). Leave empty to use the featured wallpaper.
+const MASK_SRC = ''
+
 export default function Hero({ search, setSearch, featured, onOpen }) {
   const submit = (e) => {
     e.preventDefault()
@@ -15,7 +19,7 @@ export default function Hero({ search, setSearch, featured, onOpen }) {
           tag="h1"
           text="Wallpapers for every screen"
           mediaType="image"
-          src={featured?.sizes?.medium?.url}
+          src={MASK_SRC || featured?.sizes?.medium?.url}
           reveal="rise"
           trigger="view"
           align="left"
@@ -26,8 +30,10 @@ export default function Hero({ search, setSearch, featured, onOpen }) {
           fillScale={1.25}
           parallax={20}
           drift={18}
-          brightness={1.1}
-          saturation={1.2}
+          brightness={0.8}
+          saturation={1.4}
+          outline
+          outlineWidth={2}
           duration={1.1}
           stagger={0.09}
         />
