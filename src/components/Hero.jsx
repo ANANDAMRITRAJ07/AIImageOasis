@@ -2,15 +2,17 @@ import { motion } from 'framer-motion'
 import { Search, Smartphone, Monitor, Download } from 'lucide-react'
 import MaskedHeading from './MaskedHeading'
 
-// Optional: a dedicated colourful image for the heading, e.g. '/hero-mask.jpg'
-// (put the file in the public folder). Leave empty to use the featured wallpaper.
-const MASK_SRC = ''
+// Used in light mode. Put the file in the public folder.
+const LIGHT_MODE_SRC = '/hero-mask-dark.jpg'
 
-export default function Hero({ search, setSearch, featured, onOpen }) {
+export default function Hero({ search, setSearch, featured, onOpen, theme }) {
   const submit = (e) => {
     e.preventDefault()
     document.getElementById('browse')?.scrollIntoView({ behavior: 'smooth' })
   }
+
+  const isDark = theme === 'dark'
+  const headingSrc = isDark ? featured?.sizes?.medium?.url : LIGHT_MODE_SRC
 
   return (
     <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 lg:grid-cols-2 lg:py-20">
@@ -19,7 +21,7 @@ export default function Hero({ search, setSearch, featured, onOpen }) {
           tag="h1"
           text="Wallpapers for every screen"
           mediaType="image"
-          src={MASK_SRC || featured?.sizes?.medium?.url}
+          src={headingSrc}
           reveal="rise"
           trigger="view"
           align="left"
@@ -30,10 +32,8 @@ export default function Hero({ search, setSearch, featured, onOpen }) {
           fillScale={1.25}
           parallax={20}
           drift={18}
-          brightness={0.8}
-          saturation={1.4}
-          outline
-          outlineWidth={2}
+          brightness={isDark ? 1.1 : 1}
+          saturation={1.2}
           duration={1.1}
           stagger={0.09}
         />
