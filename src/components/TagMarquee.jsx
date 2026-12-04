@@ -1,9 +1,3 @@
-import MarqueeModule from 'react-fast-marquee'
-import { Sparkles } from 'lucide-react'
-
-// Works whether the library is bundled as a default export or a wrapper object
-const Marquee = MarqueeModule.default ?? MarqueeModule
-
 const tags = [
   ['Misty forests', 'Nature'],
   ['Neon cities', 'Cyberpunk'],
@@ -15,21 +9,42 @@ const tags = [
   ['Rainy streets', 'Cyberpunk'],
 ]
 
+// Repeat the list so one group is always wider than the screen
+const group = [...tags, ...tags, ...tags]
+
+function Group({ onSelect, hidden }) {
+  return (
+    <div className="flex shrink-0 gap-3 pr-3" aria-hidden={hidden || undefined}>
+      {group.map(([label, category], i) => (
+        <button
+          key={`${label}-${i}`}
+          onClick={() => onSelect(category)}
+          tabIndex={hidden ? -1 : 0}
+          className="h-10 whitespace-nowrap rounded-full border border-line bg-surface px-5 text-sm text-muted transition hover:border-accent hover:text-ink"
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export default function TagMarquee({ onSelect }) {
   return (
-    <section aria-label="Popular themes" className="mb-12 border-y border-line py-4">
-      <Marquee pauseOnHover speed={35} gradient={false}>
-        {tags.map(([label, category]) => (
-          <button
-            key={label}
-            onClick={() => onSelect(category)}
-            className="mx-3 flex h-10 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm text-muted transition hover:border-accent hover:text-ink"
-          >
-            <Sparkles size={16} strokeWidth={1.75} className="text-accent" />
-            {label}
-          </button>
-        ))}
-      </Marquee>
+    <section
+      aria-label="Popular themes"
+      className="mb-12 overflow-hidden border-y border-line py-4"
+      style={{
+        maskImage:
+          'linear-gradient(to right, transparent, #000 6%, #000 94%, transparent)',
+        WebkitMaskImage:
+          'linear-gradient(to right, transparent, #000 6%, #000 94%, transparent)',
+      }}
+    >
+      <div className="marquee-track">
+        <Group onSelect={onSelect} />
+        <Group onSelect={onSelect} hidden />
+      </div>
     </section>
   )
 }
