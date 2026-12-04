@@ -10,6 +10,10 @@ import SortSelect from './components/SortSelect'
 import WallpaperGrid from './components/WallpaperGrid'
 import SkeletonGrid from './components/SkeletonGrid'
 import PreviewModal from './components/PreviewModal'
+import TrendingStrip from './components/TrendingStrip'
+import CategoryCards from './components/CategoryCards'
+import Features from './components/Features'
+import Faq from './components/Faq'
 import { useFavorites } from './hooks/useFavorites'
 import { useTheme } from './hooks/useTheme'
 import { wallpapers, categories } from './data/wallpapers'
@@ -24,18 +28,17 @@ export default function App() {
   const [favOnly, setFavOnly] = useState(false)
   const [visible, setVisible] = useState(PAGE_SIZE)
   const [selected, setSelected] = useState(null)
+  const [navList, setNavList] = useState([])
   const [loading, setLoading] = useState(true)
 
   const { ids: favIds, toggle, isFav } = useFavorites()
   const { theme, toggle: toggleTheme } = useTheme()
 
-  // Fake loading delay. We replace this with a real database fetch later.
   useEffect(() => {
     const t = setTimeout(() => setLoading(false), 700)
     return () => clearTimeout(t)
   }, [])
 
-  // Start from the first page whenever filters change
   useEffect(() => {
     setVisible(PAGE_SIZE)
   }, [search, category, device, sort, favOnly])
@@ -57,19 +60,38 @@ export default function App() {
     )
   }, [search, category, device, sort, favOnly, favIds])
 
+  const trending = useMemo(
+    () => [...wallpapers].sort((a, b) => b.downloads - a.downloads).slice(0, 8),
+    []
+  )
+
   const shown = filtered.slice(0, visible)
 
-  const index = selected ? filtered.findIndex((w) => w.id === selected.id) : -1
+  // Preview navigation works on whichever list the item was opened from
+  const openItem = useCallback((item, list) => {
+    setSelected(item)
+    setNavList(list)
+  }, [])
+
+  const index = selected ? navList.findIndex((w) => w.id === selected.id) : -1
 
   const close = useCallback(() => setSelected(null), [])
   const next = useCallback(() => {
-    if (!filtered.length || index === -1) return
-    setSelected(filtered[(index + 1) % filtered.length])
-  }, [filtered, index])
+    if (!navList.length || index === -1) return
+    setSelected(navList[(index + 1) % navList.length])
+  }, [navList, index])
   const prev = useCallback(() => {
-    if (!filtered.length || index === -1) return
-    setSelected(filtered[(index - 1 + filtered.length) % filtered.length])
-  }, [filtered, index])
+    if (!navList.length || index === -1) return
+    setSelected(navList[(index - 1 + navList.length) % navList.length])
+  }, [navList, index])
+
+  const pickCategory = (name) => {
+    setCategory(name)
+    setSearch('')
+    setDevice('all')
+    setFavOnly(false)
+    document.getElementById('browse')?.scrollIntoView({ behavior: 'smooth' })
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-white">
@@ -82,7 +104,23 @@ export default function App() {
       <main className="flex-1">
         <Hero />
 
-        <section className="mx-auto max-w-7xl px-4 pb-16">
+        {!loading && (
+          <>
+            <TrendingStrip
+              items={trending}
+              onOpen={(item) => openItem(item, trending)}
+            />
+            <CategoryCards
+              categories={categories}
+              wallpapers={wallpapers}
+              onSelect={pickCategory}
+            />
+          </>
+        )}
+
+        <section id="browse" className="mx-auto max-w-7xl scroll-mt-20 px-4 pb-16">
+          <h2 className="mb-4 text-xl font-bold sm:text-2xl">All wallpapers</h2>
+
           <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <CategoryBar
               categories={categories}
@@ -120,7 +158,7 @@ export default function App() {
             <>
               <WallpaperGrid
                 items={shown}
-                onOpen={setSelected}
+                onOpen={(item) => openItem(item, filtered)}
                 isFav={isFav}
                 onToggleFav={toggle}
               />
@@ -138,6 +176,9 @@ export default function App() {
             </>
           )}
         </section>
+
+        <Features />
+        <Faq />
       </main>
       <Footer />
 
